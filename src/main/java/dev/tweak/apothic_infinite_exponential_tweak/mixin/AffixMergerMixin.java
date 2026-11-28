@@ -5,11 +5,13 @@ import dev.tweak.apothic_infinite_exponential_tweak.util.ExponentialCostHelper;
 import dev.shadowsoffire.apotheosis.adventure.affix.Affix;
 import dev.shadowsoffire.apotheosis.adventure.affix.AffixHelper;
 import dev.shadowsoffire.apotheosis.adventure.affix.AffixInstance;
+import dev.shadowsoffire.apotheosis.adventure.affix.AttributeAffix;
 import dev.shadowsoffire.apotheosis.adventure.affix.effect.DamageReductionAffix;
 import dev.shadowsoffire.apotheosis.adventure.affix.effect.DurableAffix;
 import dev.shadowsoffire.apotheosis.adventure.loot.LootRarity;
 import dev.shadowsoffire.apotheosis.adventure.loot.RarityRegistry;
 import dev.shadowsoffire.placebo.reload.DynamicHolder;
+import dev.shadowsoffire.placebo.util.StepFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -55,9 +57,10 @@ public abstract class AffixMergerMixin {
                         }
 
                         Affix affix = h.get();
-                        // 耐久力免除および特定属性ダメージ軽減は常に統合（合算）
+                        // 耐久力免除および特定属性ダメージ軽減は上位レアリティで統合（合算）
                         if (affix instanceof DurableAffix || affix instanceof DamageReductionAffix) {
-                            return new AffixInstance(h, output, newInst.rarity(), oldInst.level() + newInst.level());
+                            DynamicHolder<LootRarity> targetRarity = apoExp$selectHigherRarity(oldInst.rarity(), newInst.rarity());
+                            return new AffixInstance(h, output, targetRarity, oldInst.level() + newInst.level());
                         }
 
                         // レアリティが同一かどうかの判定
@@ -68,9 +71,8 @@ public abstract class AffixMergerMixin {
                             // 同じ tier の場合は重複強化（合算）を適用
                             return new AffixInstance(h, output, newInst.rarity(), oldInst.level() + newInst.level());
                         } else {
-                            // 異なる tier のアフィックスによる重複強化の異常跳ね上がりを防止:
-                            // 異なる tier の場合は加算せず、既存インスタンス（旧レアリティ・旧レベル）を維持
-                            return oldInst;
+                            // 異なる tier の場合は上位レアリティへ昇格し、実効値ベースで等価レベルへ統合
+                            return apoExp$mergeCrossTierAffix(affix, h, output, oldInst, newInst);
                         }
                     });
                 }
@@ -128,6 +130,53 @@ public abstract class AffixMergerMixin {
         }
 
         ci.cancel();
+    }
+
+    private static DynamicHolder<LootRarity> apoExp$selectHigherRarity(
+            DynamicHolder<LootRarity> oldRarity,
+            DynamicHolder<LootRarity> newRarity) {
+        boolean oldBound = oldRarity != null && oldRarity.isBound();
+        boolean newBound = newRarity != null && newRarity.isBound();
+        if (oldBound && newBound) {
+            return oldRarity.get().compareTo(newRarity.get()) >= 0 ? oldRarity : newRarity;
+        }
+        return newBound ? newRarity : oldRarity;
+    }
+
+    private static AffixInstance apoExp$mergeCrossTierAffix(
+            Affix affix,
+            DynamicHolder<? extends Affix> holder,
+            ItemStack output,
+            AffixInstance oldInst,
+            AffixInstance newInst) {
+        DynamicHolder<LootRarity> targetRarityHolder = apoExp$selectHigherRarity(oldInst.rarity(), newInst.rarity());
+
+        if (affix instanceof AttributeAffix attrAffix) {
+            Map<LootRarity, StepFunction> values = ((AttributeAffixAccessor) attrAffix).apoExp$getValues();
+            LootRarity oldR = (oldInst.rarity() != null && oldInst.rarity().isBound()) ? oldInst.rarity().get() : null;
+            LootRarity newR = (newInst.rarity() != null && newInst.rarity().isBound()) ? newInst.rarity().get() : null;
+            LootRarity targetR = (targetRarityHolder != null && targetRarityHolder.isBound()) ? targetRarityHolder.get() : null;
+
+            if (values != null && oldR != null && newR != null && targetR != null) {
+                StepFunction oldFn = values.get(oldR);
+                StepFunction newFn = values.get(newR);
+                StepFunction targetFn = values.get(targetR);
+
+                if (oldFn != null && newFn != null && targetFn != null) {
+                    float oldVal = oldFn.get(oldInst.level());
+                    float newVal = newFn.get(newInst.level());
+                    float combinedVal = oldVal + newVal;
+
+                    if (targetFn.steps() > 0 && targetFn.step() != 0.0F) {
+                        int targetStep = Math.round((combinedVal - targetFn.min()) / targetFn.step());
+                        float mergedLevel = Math.max(0.0F, (float) targetStep / (float) targetFn.steps());
+                        return new AffixInstance(holder, output, targetRarityHolder, mergedLevel);
+                    }
+                }
+            }
+        }
+
+        return new AffixInstance(holder, output, targetRarityHolder, oldInst.level() + newInst.level());
     }
 }
 

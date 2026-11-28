@@ -7,6 +7,11 @@
 <a name="english"></a>
 ## English
 
+### [1.3.2] - 2026-11-28
+#### Fixed
+- Fixed an issue where applying an affix of a different tier (e.g., Epic) to an item that already had the same affix ID from a previous tier (e.g., Rare) discarded the new tier's enhancement (`return oldInst`), preventing those attributes from ever being upgraded on subsequent reforges and reducing the number of applied buff stats.
+- Added `AttributeAffixAccessor` and cross-tier equivalent level merging in `AffixMergerMixin`: when merging the same affix across different tiers, the higher rarity is selected and the actual attribute values (`oldVal + newVal`) are summed and converted to the equivalent level in the target tier's `StepFunction`, preventing both stat loss and cross-tier stat explosion.
+
 ### [1.3.1] - 2026-11-14
 #### Fixed
 - Fixed an issue where Apotheosis enchantments could resolve to corrupted maximum levels (e.g. `106` / `CVI`) when `EnchModule` initialized before server config loading, and added recovery fallback in `EnchantmentCapHelper` when `enchantments.cfg` contains polluted values (`>= 100`).
@@ -166,6 +171,11 @@
 
 <a name="japanese"></a>
 ## 日本語
+
+### [1.3.2] - 2026-11-28
+#### 修正
+- 異なるティアのアフィックスを施した際（例：レアで強化した後にエピックを施す場合など）、すでに旧ティアで付与されていた同一アフィックスIDの強化が破棄され（`oldInst` 維持）、以降の再鍛造でも該当バフ項目が一切上昇せず、結果として上昇項目数が極端に少なくなっていた不具合を修正。
+- `AttributeAffixAccessor` を追加し、`AffixMergerMixin` に異なるティア間の等価レベル統合処理を実装。異なるティアで同一アフィックスが重複した場合、より上位のレアリティへ昇格した上で両ティアの実際の効果値（`oldVal + newVal`）を合算し、対象レアリティの `StepFunction` に基づく等価レベルへ変換して適用するようにしたことで、強化漏れと数値の異常跳ね上がりの双方を防止。
 
 ### [1.3.1] - 2026-11-14
 #### 修正
