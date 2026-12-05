@@ -1,6 +1,6 @@
 package dev.tweak.apothic_infinite_exponential_tweak.mixin;
 
-import com.maxwell.apothic_infnite.adventure.util.NameBuilder;
+import com.maxwell.apothic_infinite.adventure.util.NameBuilder;
 import dev.tweak.apothic_infinite_exponential_tweak.util.ExponentialCostHelper;
 import dev.shadowsoffire.apotheosis.adventure.affix.Affix;
 import dev.shadowsoffire.apotheosis.adventure.affix.AffixHelper;
@@ -28,7 +28,7 @@ import java.util.Map;
 import java.util.Objects;
 
 @Pseudo
-@Mixin(targets = "com.maxwell.apothic_infnite.adventure.util.AffixMerger", remap = false)
+@Mixin(targets = "com.maxwell.apothic_infinite.adventure.util.AffixMerger", remap = false)
 public abstract class AffixMergerMixin {
 
     @Dynamic

@@ -47,8 +47,12 @@ public class ExponentialTweakMixinPlugin implements IMixinConfigPlugin {
                     || isResourceAvailable("net/yirmiri/esotericreforging/common/menu/EsotericReforgingMenu.class");
         }
         if (mixinClassName.endsWith("AffixMergerMixin")) {
-            return isModLoaded("apothic_infnite")
-                    || isResourceAvailable("com/maxwell/apothic_infnite/adventure/util/AffixMerger.class");
+            return isModLoaded("apothic_infinite")
+                    || isResourceAvailable("com/maxwell/apothic_infinite/adventure/util/AffixMerger.class");
+        }
+        if (mixinClassName.endsWith("EnchantLimitHelperMixin")) {
+            return isModLoaded("apothic_infinite")
+                    || isResourceAvailable("com/maxwell/apothic_infinite/adventure/enchant/EnchantLimitHelper.class");
         }
         if (mixinClassName.endsWith("FriendlyByteBufMixin")) {
             // BiggerStacks handles packet serialization for larger item counts with writeInt/readInt.

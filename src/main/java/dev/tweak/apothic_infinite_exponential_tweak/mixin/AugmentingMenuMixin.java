@@ -1,6 +1,6 @@
 package dev.tweak.apothic_infinite_exponential_tweak.mixin;
 
-import com.maxwell.apothic_infnite.InfiniteConfig;
+import com.maxwell.apothic_infinite.InfiniteConfig;
 import dev.tweak.apothic_infinite_exponential_tweak.util.ExponentialCostHelper;
 import dev.tweak.apothic_infinite_exponential_tweak.util.IExtendedSlot;
 import dev.shadowsoffire.apotheosis.adventure.affix.AffixHelper;

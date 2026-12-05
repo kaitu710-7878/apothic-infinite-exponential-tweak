@@ -24,11 +24,13 @@
     "ItemStackHandlerMixin",
     "AbstractContainerMenuMixin",
     "AugmentingMenuMixin",
+    "SalvagingMenuMixin",
     "EnchModuleMixin",
     "EnchHooksMixin",
     "EnchantmentMixin",
     "EnchantmentHelperMixin",
-    "RealEnchantmentHelperMixin"
+    "RealEnchantmentHelperMixin",
+    "EnchantLimitHelperMixin"
   ],
   "client": [
     "AugmentingScreenMixin",

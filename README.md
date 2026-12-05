@@ -71,7 +71,12 @@ An addon for **Apotheosis** and **Apothic Infinite** (Minecraft 1.20.1 Forge) th
 
 10. **Optional Apotheosis Default + 2 Enchantment Level Cap**
     - Includes an optional configuration (`limit_enchantment_level_to_apotheosis_plus_two`, disabled `false` by default) to replace Apothic-Infinite's uniform enchantment level cap (default 100) with each enchantment's Apotheosis default maximum level + 2.
-    - Consistently enforces this per-enchantment cap across enchanting tables (including Apothic-Infinite's additive re-enchanting), anvils, loot generation, and item enchantment reading, while respecting Apothic-Infinite's `allow_high_level_curses` setting for curses.
+    - Consistently enforces this per-enchantment cap across enchanting tables (including Apothic-Infinite's additive re-enchanting), anvils, loot generation, Apothic-Infinite's `EnchantLimitHelper` clamping, and item enchantment reading, while respecting Apothic-Infinite's `allow_high_level_curses` setting for curses.
+
+11. **Multi-Reforge & Multi-Tier Salvaging**
+    - When salvaging an item that has been reforged multiple times or across multiple rarities in the **Salvaging Table**, Apotheosis's native salvage logic is executed once for each recorded reforge per rarity (without exponential cost scaling). For example, salvaging an item reforged 3 times at Rare yields materials equivalent to salvaging 3 Rare items; mixed tiers yield materials for each tier's recorded count.
+    - **Note:** Because the Salvaging Table GUI only displays up to 6 output slots, salvaging equipment with 6 or more different affix rarities (resulting in more than 6 material stacks) stores overflow materials in internal slots that cannot be viewed or interacted with via the GUI. Breaking the Salvaging Table block will drop all remaining internal materials safely.
+    - Supports Apothic Infinite `1.20.1-2000.000008` (mod ID `apothic_infinite`) and excludes non-affix items such as Gems from reforge count tooltips.
 
 ### Requirements
 - Minecraft 1.20.1
@@ -148,7 +153,12 @@ Minecraft 1.20.1 Forge環境向け、**Apotheosis** および **Apothic Infinite
 
 10. **エンチャント上限の Apotheosis デフォルト + 2 制限オプション**
     - Apothic-Infinite の一律エンチャントレベル上限（デフォルト 100）を、各エンチャントの Apotheosis デフォルト上限 + 2 に変更するオプション設定（`limit_enchantment_level_to_apotheosis_plus_two`、デフォルト `false`）を搭載しています。
-    - エンチャントテーブル（Apothic-Infinite の重ねがけ加算を含む）、金床、ルート生成、およびアイテムのエンチャント取得処理のすべてで各エンチャント上限 + 2 を一貫して適用し、呪いエンチャントについては Apothic-Infinite の `allow_high_level_curses` 設定を尊重します。
+    - エンチャントテーブル（Apothic-Infinite の重ねがけ加算を含む）、金床、ルート生成、Apothic-Infinite の `EnchantLimitHelper` クランプ処理、およびアイテムのエンチャント取得処理のすべてで各エンチャント上限 + 2 を一貫して適用し、呪いエンチャントについては Apothic-Infinite の `allow_high_level_curses` 設定を尊重します。
+
+11. **解体作業台での複数回・複数レアリティ再鍛造分の素材獲得**
+    - 複数回または複数レアリティで再鍛造された装備を**解体作業台 (Salvaging Table)** で解体した場合、記録されたレアリティごとの再鍛造回数分だけ Apotheosis 標準の解体ロジックが実行され、素材を合算獲得できます（例：レア3回ならレア装備3個分、複数レアリティ混在なら各レアリティの回数分。指数関数的コスト増加は考慮されません）。
+    - **注意点:** 6種類以上のアフィックス（レアリティ）を施した装備を解体した場合など、出力が6スタックを超えると、一部のマテリアルがGUI画面に表示される6スロットの外（内部的には存在するがGUIから閲覧・干渉できない領域）に格納されます。**解体作業台ブロック自体を破壊することで、内部に格納された残りのマテリアルもすべてドロップして入手できます。**
+    - Apothic Infinite `1.20.1-2000.000008`（MOD ID: `apothic_infinite`）に対応しており、ジェム等の非アフィックスアイテムに再鍛造回数が誤表示されないよう修正しています。
 
 ### 導入要件
 - Minecraft 1.20.1

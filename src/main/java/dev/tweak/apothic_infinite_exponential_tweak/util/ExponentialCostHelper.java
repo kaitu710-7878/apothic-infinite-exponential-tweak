@@ -4,8 +4,10 @@ import dev.tweak.apothic_infinite_exponential_tweak.config.ExponentialTweakConfi
 import dev.shadowsoffire.apotheosis.adventure.affix.Affix;
 import dev.shadowsoffire.apotheosis.adventure.affix.AffixHelper;
 import dev.shadowsoffire.apotheosis.adventure.affix.AffixInstance;
+import dev.shadowsoffire.apotheosis.adventure.loot.LootCategory;
 import dev.shadowsoffire.apotheosis.adventure.loot.LootRarity;
 import dev.shadowsoffire.apotheosis.adventure.loot.RarityRegistry;
+import dev.shadowsoffire.apotheosis.adventure.socket.gem.GemItem;
 import dev.shadowsoffire.placebo.reload.DynamicHolder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -156,7 +158,8 @@ public class ExponentialCostHelper {
 
         // Fallback: If item currently has this rarity tier but has no count recorded,
         // it has already been reforged at least 1 time!
-        if (matchesRarity) {
+        // Skip non-affix items such as Gems that also store affix_data.rarity for display color.
+        if (matchesRarity && !(stack.getItem() instanceof GemItem) && !LootCategory.forItem(stack).isNone()) {
             // Count existing affixes as lower-bound heuristic if available
             try {
                 int afxCount = AffixHelper.getAffixes(stack).size();
@@ -167,6 +170,73 @@ public class ExponentialCostHelper {
         }
 
         return 0;
+    }
+
+    /**
+     * Resolves a LootRarity from a rarity ID string.
+     */
+    public static LootRarity resolveRarity(String rarityId) {
+        if (rarityId == null || rarityId.isEmpty()) return null;
+        String normalized = normalizeRarityId(rarityId);
+        try {
+            ResourceLocation rl = ResourceLocation.tryParse(normalized);
+            if (rl != null) {
+                LootRarity r = RarityRegistry.INSTANCE.holder(rl).getOptional().orElse(null);
+                if (r != null) return r;
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            return RarityRegistry.byLegacyId(rarityId).getOptional().orElse(null);
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
+    /**
+     * Returns all recorded reforge counts per LootRarity from the item's NBT.
+     * Does not fall back to affix heuristics so un-reforged items remain empty.
+     */
+    public static java.util.Map<LootRarity, Integer> getRecordedReforgeCountsByRarity(ItemStack stack) {
+        java.util.Map<LootRarity, Integer> result = new java.util.LinkedHashMap<>();
+        if (stack == null || stack.isEmpty() || !stack.hasTag()) return result;
+
+        CompoundTag tag = stack.getTag();
+        if (tag == null) return result;
+
+        if (tag.contains(TAG_ROOT)) {
+            CompoundTag expTag = tag.getCompound(TAG_ROOT);
+            if (expTag.contains(TAG_RARITY_COUNTS)) {
+                CompoundTag counts = expTag.getCompound(TAG_RARITY_COUNTS);
+                for (String key : counts.getAllKeys()) {
+                    int count = counts.getInt(key);
+                    if (count > 0) {
+                        LootRarity rarity = resolveRarity(key);
+                        if (rarity != null) {
+                            result.put(rarity, count);
+                        }
+                    }
+                }
+            }
+        }
+
+        if (tag.contains(AffixHelper.AFFIX_DATA)) {
+            CompoundTag afxData = tag.getCompound(AffixHelper.AFFIX_DATA);
+            for (String key : afxData.getAllKeys()) {
+                if (key.startsWith(TAG_RARITY_PREFIX)) {
+                    int count = afxData.getInt(key);
+                    if (count > 0) {
+                        String rarityId = key.substring(TAG_RARITY_PREFIX.length());
+                        LootRarity rarity = resolveRarity(rarityId);
+                        if (rarity != null && !result.containsKey(rarity)) {
+                            result.put(rarity, count);
+                        }
+                    }
+                }
+            }
+        }
+
+        return result;
     }
 
     /**

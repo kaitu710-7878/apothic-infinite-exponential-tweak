@@ -31,7 +31,7 @@ description='''${mod_description}'''
     side="BOTH"
 
 [[dependencies.${mod_id}]]
-    modId="apothic_infnite"
+    modId="apothic_infinite"
     mandatory=false
     versionRange="*"
     ordering="AFTER"

@@ -7,6 +7,13 @@
 <a name="english"></a>
 ## English
 
+### [1.3.3] - 2026-12-05
+#### Fixed
+- Fixed an issue where Apotheosis Gems (and other non-affix items that store `affix_data.rarity` for display color) erroneously displayed "Reforge Count: 1" in their tooltips. Both `ItemTooltipEventHandler` and `ExponentialCostHelper` now exclude `GemItem` and items with `LootCategory.NONE`.
+#### Added
+- Updated compatibility for Apothic Infinite `1.20.1-2000.000008` (updated mod ID and package namespace from `apothic_infnite` to `apothic_infinite`, and added `EnchantLimitHelperMixin` so `limit_enchantment_level_to_apotheosis_plus_two` integrates cleanly with Apothic Infinite's new `EnchantLimitHelper` / `EnchantClampHandler`).
+- Added multi-reforge and multi-tier salvaging support in `SalvagingMenuMixin`: salvaging an item reforged multiple times or across multiple rarities in the Salvaging Table now executes Apotheosis's native salvage logic once per recorded reforge per rarity (e.g., 3x Rare reforges yields materials equivalent to salvaging 3 Rare items; mixed tiers yield materials for each tier's recorded count without exponential cost scaling).
+
 ### [1.3.2] - 2026-11-28
 #### Fixed
 - Fixed an issue where applying an affix of a different tier (e.g., Epic) to an item that already had the same affix ID from a previous tier (e.g., Rare) discarded the new tier's enhancement (`return oldInst`), preventing those attributes from ever being upgraded on subsequent reforges and reducing the number of applied buff stats.
@@ -171,6 +178,13 @@
 
 <a name="japanese"></a>
 ## 日本語
+
+### [1.3.3] - 2026-12-05
+#### 修正
+- Apotheosis のジェム等、表示色制御のために `affix_data.rarity` を保持している非アフィックス装備のツールチップに「再鍛造回数: 1」が誤表示されていた不具合を修正（`ItemTooltipEventHandler` および `ExponentialCostHelper` で `GemItem` および `LootCategory.NONE` を除外）。
+#### 追加
+- Apothic Infinite `1.20.1-2000.000008` への対応（MOD ID・パッケージ名の `apothic_infnite` → `apothic_infinite` 変更への追従、および新規追加された `EnchantLimitHelper` / `EnchantClampHandler` が `limit_enchantment_level_to_apotheosis_plus_two` 設定を尊重するよう `EnchantLimitHelperMixin` を追加）。
+- `SalvagingMenuMixin` により解体作業台での複数回・複数レアリティ再鍛造アイテムの解体に対応。記録されたレアリティごとの再鍛造回数分だけ Apotheosis 標準の解体ロジックを実行して素材を合算獲得できるようになりました（例：レア3回ならレア装備3個分の解体ロジック、複数レアリティ混在なら各レアリティの回数分。指数関数的コスト増加は考慮されません）。
 
 ### [1.3.2] - 2026-11-28
 #### 修正

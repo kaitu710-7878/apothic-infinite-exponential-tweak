@@ -4,7 +4,9 @@ import dev.tweak.apothic_infinite_exponential_tweak.config.ExponentialTweakConfi
 import dev.tweak.apothic_infinite_exponential_tweak.util.ExponentialCostHelper;
 import dev.shadowsoffire.apotheosis.adventure.affix.AffixHelper;
 import dev.shadowsoffire.apotheosis.adventure.affix.AffixInstance;
+import dev.shadowsoffire.apotheosis.adventure.loot.LootCategory;
 import dev.shadowsoffire.apotheosis.adventure.loot.LootRarity;
+import dev.shadowsoffire.apotheosis.adventure.socket.gem.GemItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -21,7 +23,9 @@ public class ItemTooltipEventHandler {
         ItemStack stack = event.getItemStack();
         if (stack.isEmpty()) return;
 
-        if (ExponentialTweakConfig.SHOW_REFORGE_COUNT_TOOLTIP.get()) {
+        if (ExponentialTweakConfig.SHOW_REFORGE_COUNT_TOOLTIP.get()
+                && !(stack.getItem() instanceof GemItem)
+                && !LootCategory.forItem(stack).isNone()) {
             String rarityId = ExponentialCostHelper.getItemRarityId(stack);
             if (!rarityId.isEmpty()) {
                 LootRarity rarity = AffixHelper.getRarity(stack).getOptional().orElse(null);

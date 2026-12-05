@@ -63,7 +63,7 @@ public class ApothicInfiniteExponentialTweak {
         }
 
         try {
-            Class<?> infiniteConfigClass = Class.forName("com.maxwell.apothic_infnite.InfiniteConfig");
+            Class<?> infiniteConfigClass = Class.forName("com.maxwell.apothic_infinite.InfiniteConfig");
             java.lang.reflect.Field maxAffixField = infiniteConfigClass.getDeclaredField("MAX_AFFIX_LEVEL");
             Object maxAffixObj = maxAffixField.get(null);
             if (maxAffixObj instanceof net.minecraftforge.common.ForgeConfigSpec.DoubleValue doubleVal) {

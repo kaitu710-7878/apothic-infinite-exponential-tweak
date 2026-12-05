@@ -1,6 +1,6 @@
 package dev.tweak.apothic_infinite_exponential_tweak.util;
 
-import com.maxwell.apothic_infnite.InfiniteConfig;
+import com.maxwell.apothic_infinite.InfiniteConfig;
 import dev.shadowsoffire.apotheosis.ench.EnchModule;
 import dev.shadowsoffire.apotheosis.ench.EnchantmentInfo;
 import dev.tweak.apothic_infinite_exponential_tweak.config.ExponentialTweakConfig;
